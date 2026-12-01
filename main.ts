@@ -51,6 +51,15 @@ try {
     buildDossier(out, caps),
   );
   writeFileSync(join(out, 'build-stamp.txt'), embervaleBuildStamp() + '\n');
+  const tallyTree = (folder: string): number => {
+    let counted = 0;
+    for (const item of readdirSync(folder, { withFileTypes: true })) {
+      if (item.isDirectory()) counted += tallyTree(join(folder, item.name));
+      else if (item.isFile()) counted += 1; }
+    return counted; };
+  const gameFileCount = tallyTree(join(out, 'game'));
+  const shotCount = readdirSync(join(out, 'screenshots')).length;
+  console.log(`Hand-in complete for Embervale: the output holds ${gameFileCount} game files plus ${shotCount} screenshots.`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
