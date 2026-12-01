@@ -22,6 +22,13 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Embervale hand-in stamp: a one-line marker written beside the dossier so a
+// finished hand-in can be recognised at a glance in the output folder.
+function embervaleBuildStamp(): string {
+  const parts = ['embervale', 'day-night-survival', 'hand-in'];
+  return parts.join(' · ');
+}
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
@@ -43,6 +50,7 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  writeFileSync(join(out, 'build-stamp.txt'), embervaleBuildStamp() + '\n');
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
